@@ -1,0 +1,38 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_slxdcontact/page
+
+    Contact page: introduction, error of the last submission and the form.
+
+    Context variables required for this template:
+    * intro - Introduction (HTML, already formatted), may be empty.
+    * error - Error of the last submission, may be empty.
+    * form - The form (HTML).
+
+    Example context (json):
+    {
+        "intro": "<p>Tell us what you need and we will get back to you.</p>",
+        "error": "",
+        "form": "<form></form>"
+    }
+}}
+<div class="local-slxdcontact">
+    {{#intro}}<div class="local-slxdcontact-intro mb-4">{{{intro}}}</div>{{/intro}}
+    {{#error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/error}}
+    {{{form}}}
+</div>

@@ -1,0 +1,56 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_slxdcontact/email_team
+
+    Email to the team with the whole request. Replying to it answers the person.
+
+    Context variables required for this template:
+    * intro - First sentence.
+    * rows - Fields: label, value, url, hasurl.
+    * message - Message of the person.
+    * hasmessage - Whether there is a message.
+    * reply - How to answer.
+    * requestsurl - Page of the requests, may be empty.
+
+    Example context (json):
+    {
+        "intro": "New information request about the course Rise.",
+        "rows": [{"label": "Name", "value": "Ana", "url": "", "hasurl": false}],
+        "message": "Hello",
+        "hasmessage": true,
+        "reply": "Reply to this email to answer ana@example.com.",
+        "requestsurl": "https://example.com/local/slxdcontact/requests.php"
+    }
+}}
+<p>{{intro}}</p>
+<table role="presentation" cellpadding="6" cellspacing="0" border="0">
+    {{#rows}}
+    <tr>
+        <th align="left" valign="top" style="white-space: nowrap;">{{label}}</th>
+        <td valign="top">{{#hasurl}}<a href="{{url}}">{{value}}</a>{{/hasurl}}{{^hasurl}}{{value}}{{/hasurl}}</td>
+    </tr>
+    {{/rows}}
+</table>
+{{#hasmessage}}
+<p><strong>{{#str}} message, local_slxdcontact {{/str}}</strong></p>
+<p style="white-space: pre-line;">{{message}}</p>
+{{/hasmessage}}
+<p>{{reply}}</p>
+{{#requestsurl}}
+<p><a href="{{requestsurl}}">{{#str}} viewrequests, local_slxdcontact {{/str}}</a></p>
+{{/requestsurl}}

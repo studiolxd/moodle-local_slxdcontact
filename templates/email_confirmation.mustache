@@ -1,0 +1,52 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_slxdcontact/email_confirmation
+
+    Acknowledgement to the person who sent the request.
+
+    Context variables required for this template:
+    * greeting - Greeting.
+    * body - What happens next.
+    * courseurl - Page of the course, may be empty.
+    * courselink - Text of the link to the course.
+    * message - Copy of the message.
+    * hasmessage - Whether there is a message.
+    * messagelabel - Title of the copy of the message.
+    * signature - Signature.
+
+    Example context (json):
+    {
+        "greeting": "Hello Ana,",
+        "body": "We have received your request about Rise and will answer soon.",
+        "courseurl": "https://example.com/cursos/rise",
+        "courselink": "See the course",
+        "message": "Hello",
+        "hasmessage": true,
+        "messagelabel": "Your message:",
+        "signature": "The Studio LXD team"
+    }
+}}
+<p>{{greeting}}</p>
+<p>{{body}}</p>
+<p>{{signature}}</p>
+{{#courseurl}}
+<p><a href="{{courseurl}}">{{courselink}}</a></p>
+{{/courseurl}}
+{{#hasmessage}}
+<p><strong>{{messagelabel}}</strong><br><span style="white-space: pre-line;">{{message}}</span></p>
+{{/hasmessage}}
