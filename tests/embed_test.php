@@ -105,7 +105,7 @@ final class embed_test extends \advanced_testcase {
         contact_form::mock_submit(['name' => ''] + $data);
         $result = submission::process(submission::create_form(null), null);
         $this->assertSame(submission::STATUS_INVALID, $result->status);
-        $this->assertArrayHasKey('name', $result->errors);
+        $this->assertSame(get_string('required_name', 'local_slxdcontact'), $result->errors['name']);
 
         $SESSION->local_slxdcontact_started = time();
         contact_form::mock_submit($data);

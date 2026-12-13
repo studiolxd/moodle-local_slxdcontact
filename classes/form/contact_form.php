@@ -62,7 +62,7 @@ class contact_form extends \moodleform {
                 ['maxlength' => 255, 'size' => 40, 'autocomplete' => 'name']
             );
             $mform->setType('name', PARAM_TEXT);
-            $mform->addRule('name', null, 'required', null, 'client');
+            $mform->addRule('name', self::required_message('name'), 'required', null, 'client');
             $mform->addElement(
                 'text',
                 'email',
@@ -70,7 +70,7 @@ class contact_form extends \moodleform {
                 ['maxlength' => 100, 'size' => 40, 'autocomplete' => 'email', 'inputmode' => 'email']
             );
             $mform->setType('email', PARAM_RAW_TRIMMED);
-            $mform->addRule('email', null, 'required', null, 'client');
+            $mform->addRule('email', self::required_message('email'), 'required', null, 'client');
         }
 
         $this->add_optional_text('phone', ['maxlength' => 50, 'size' => 20, 'autocomplete' => 'tel', 'inputmode' => 'tel']);
@@ -94,7 +94,7 @@ class contact_form extends \moodleform {
             $mform->addElement('textarea', 'message', get_string('message', 'local_slxdcontact'), ['rows' => 6, 'cols' => 60]);
             $mform->setType('message', PARAM_TEXT);
             if ($messagemode === config::FIELD_REQUIRED) {
-                $mform->addRule('message', null, 'required', null, 'client');
+                $mform->addRule('message', self::required_message('message'), 'required', null, 'client');
             }
         }
 
@@ -139,8 +139,18 @@ class contact_form extends \moodleform {
         $this->_form->addElement('text', $field, get_string($field, 'local_slxdcontact'), $attributes);
         $this->_form->setType($field, PARAM_TEXT);
         if ($mode === config::FIELD_REQUIRED) {
-            $this->_form->addRule($field, null, 'required', null, 'client');
+            $this->_form->addRule($field, self::required_message($field), 'required', null, 'client');
         }
+    }
+
+    /**
+     * Returns the message of an empty required field, the same in the browser and on the server.
+     *
+     * @param string $field name, email, phone, organisation or message.
+     * @return string
+     */
+    private static function required_message(string $field): string {
+        return get_string('required_' . $field, 'local_slxdcontact');
     }
 
     #[\Override]
@@ -148,15 +158,18 @@ class contact_form extends \moodleform {
         $errors = parent::validation($data, $files);
         if (empty($this->_customdata['user'])) {
             if (trim($data['name'] ?? '') === '') {
-                $errors['name'] = get_string('required');
+                $errors['name'] = self::required_message('name');
             }
-            if (!validate_email(trim($data['email'] ?? ''))) {
-                $errors['email'] = get_string('invalidemail');
+            $email = trim($data['email'] ?? '');
+            if ($email === '') {
+                $errors['email'] = self::required_message('email');
+            } else if (!validate_email($email)) {
+                $errors['email'] = get_string('invalidemail_field', 'local_slxdcontact');
             }
         }
         foreach (array_keys(config::FIELDS) as $field) {
             if (config::get_field_mode($field) === config::FIELD_REQUIRED && trim($data[$field] ?? '') === '') {
-                $errors[$field] = get_string('required');
+                $errors[$field] = self::required_message($field);
             }
         }
         if (\core_text::strlen($data['message'] ?? '') > self::MESSAGE_MAXLENGTH) {

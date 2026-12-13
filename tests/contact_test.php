@@ -211,6 +211,12 @@ final class contact_test extends \advanced_testcase {
         $this->assertArrayHasKey('phone', $errors);
         $this->assertArrayHasKey('privacyconsent', $errors);
         $this->assertArrayNotHasKey('message', $errors);
+        // The same messages as the browser check (addRule), field by field.
+        $this->assertSame(get_string('required_name', 'local_slxdcontact'), $errors['name']);
+        $this->assertSame(get_string('invalidemail_field', 'local_slxdcontact'), $errors['email']);
+        $this->assertSame(get_string('required_phone', 'local_slxdcontact'), $errors['phone']);
+        $errors = $form->validation(['name' => 'Ana', 'email' => ' ', 'phone' => '1'], []);
+        $this->assertSame(get_string('required_email', 'local_slxdcontact'), $errors['email']);
 
         $data = (array) $this->get_data(['message' => str_repeat('a', contact_form::MESSAGE_MAXLENGTH + 1)]);
         $errors = $form->validation($data, []);
