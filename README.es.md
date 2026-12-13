@@ -31,6 +31,40 @@ Para conectarlo con el catálogo, pon como dirección de solicitud de informaci�
 
 Quien ha iniciado sesión no escribe su nombre ni su correo: se usan los de su cuenta.
 
+El formulario se envía sin salir de la página: los errores aparecen junto a cada campo y la confirmación ocupa el
+sitio del formulario. Sin JavaScript se envía como un formulario normal.
+
+## Incrustar el formulario en otra página
+
+Cualquier página del sitio (una landing, un layout del tema, otro plugin) puede mostrar el mismo formulario:
+
+```php
+echo \local_slxdcontact\api::render_form([
+    'courseid' => 0,     // Curso preseleccionado; si no se indica, se toma ?courseid= de la dirección de la página.
+    'returnurl' => '',   // Dirección local de la página; '' es la página actual.
+    'id' => 'contacto',  // Id del elemento que envuelve el formulario, el ancla para enlazarlo.
+    'intro' => false,    // Si se muestra la introducción configurada en el plugin.
+]);
+```
+
+Todas las opciones son opcionales. Llámala antes de imprimir el pie de la página: el formulario añade su JavaScript a
+la página. Es el mismo formulario que el de la página de contacto, con los mismos ajustes y el mismo antispam, y se
+envía igual: sin salir de la página o, sin JavaScript, a la página de contacto, cuyo botón «Continuar» vuelve a la
+página que lo incrusta. La página se guarda con la solicitud. Un formulario por página.
+
+Para elegir un curso desde la misma página:
+
+- una dirección con el parámetro, como `/mi/landing.php?courseid=17#contacto`;
+- o un enlace con el atributo `data-local-slxdcontact-courseid`, que elige el curso y lleva al formulario sin
+  recargar la página:
+
+  ```html
+  <a href="#contacto" data-local-slxdcontact-courseid="17">Solicitar información</a>
+  ```
+
+El contenedor tiene `scroll-margin-top: 5rem`, para que una barra de navegación fija no tape el principio del
+formulario; el tema puede cambiarlo.
+
 ## Ajustes
 
 Administración del sitio > Extensiones > Extensiones locales > Formulario de contacto.
@@ -76,7 +110,7 @@ Todo el HTML son plantillas Mustache que un tema puede sobrescribir en `template
 
 | Plantilla            | Qué pinta                                        |
 |----------------------|--------------------------------------------------|
-| `page`               | La página: introducción, error y formulario.     |
+| `form`               | El formulario, en la página o incrustado: introducción, error y formulario (conserva sus atributos `data-region`). |
 | `confirmation`       | El mensaje tras enviar.                          |
 | `honeypot`           | El campo trampa para bots.                       |
 | `email_team`         | Correo al equipo.                                |

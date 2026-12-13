@@ -15,24 +15,30 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template local_slxdcontact/page
+    @template local_slxdcontact/form
 
-    Contact page: introduction, error of the last submission and the form.
+    The contact form, on the contact page or embedded in another page: introduction, error of the last submission
+    and the form. Once the request is sent without leaving the page, local_slxdcontact/confirmation takes the place
+    of the contents of the wrapper.
+
+    Keep the data-region attributes: the JavaScript of the form (local_slxdcontact/form) uses them.
 
     Context variables required for this template:
+    * id - Id of the wrapper, the anchor to link to the form.
     * intro - Introduction (HTML, already formatted), may be empty.
     * error - Error of the last submission, may be empty.
     * form - The form (HTML).
 
     Example context (json):
     {
+        "id": "local-slxdcontact",
         "intro": "<p>Tell us what you need and we will get back to you.</p>",
         "error": "",
         "form": "<form></form>"
     }
 }}
-<div class="local-slxdcontact">
+<div class="local-slxdcontact" id="{{id}}" data-region="local_slxdcontact-form" tabindex="-1">
     {{#intro}}<div class="local-slxdcontact-intro mb-4">{{{intro}}}</div>{{/intro}}
-    {{#error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/error}}
+    <div class="alert alert-danger" role="alert" data-region="local_slxdcontact-error"{{^error}} hidden{{/error}}>{{error}}</div>
     {{{form}}}
 </div>

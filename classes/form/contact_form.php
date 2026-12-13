@@ -170,4 +170,13 @@ class contact_form extends \moodleform {
         }
         return $errors;
     }
+
+    /**
+     * Returns the errors of the last validation, by field.
+     *
+     * @return array<string, string>
+     */
+    public function get_errors(): array {
+        return $this->_form->_errors;
+    }
 }

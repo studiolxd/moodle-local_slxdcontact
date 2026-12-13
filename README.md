@@ -31,6 +31,40 @@ To connect it with the catalogue, set the request information address of local_s
 
 Logged in users do not type their name and email: those of their account are used.
 
+The form is sent without leaving the page: errors appear next to each field and the confirmation takes the place of
+the form. Without JavaScript it is posted as a normal form.
+
+## Embedding the form in another page
+
+Any page of the site (a landing page, a theme layout, another plugin) can show the same form:
+
+```php
+echo \local_slxdcontact\api::render_form([
+    'courseid' => 0,     // Course to preselect; leave it out to take ?courseid= from the page address.
+    'returnurl' => '',   // Local address of the page; '' is the current page.
+    'id' => 'contact',   // Id of the element that wraps the form, the anchor to link to it.
+    'intro' => false,    // Whether to show the introduction set in the plugin.
+]);
+```
+
+Every option is optional. Call it before the page footer is printed: the form adds its JavaScript to the page.
+It is the same form as the contact page, with the same settings and anti-spam, and it is sent the same way: without
+leaving the page or, without JavaScript, to the contact page, whose "Continue" button goes back to the page that
+embeds it. The page is stored with the request. One form per page.
+
+To choose a course from the same page:
+
+- an address with the parameter, such as `/my/landing.php?courseid=17#contact`;
+- or a link with the attribute `data-local-slxdcontact-courseid`, which chooses the course and takes the person to
+  the form without reloading the page:
+
+  ```html
+  <a href="#contact" data-local-slxdcontact-courseid="17">Request information</a>
+  ```
+
+The wrapper has `scroll-margin-top: 5rem`, so that a fixed navigation bar does not cover the start of the form; a
+theme can change it.
+
 ## Settings
 
 Site administration > Plugins > Local plugins > Contact form.
@@ -74,7 +108,7 @@ Every piece of HTML is a Mustache template that a theme can override in `templat
 
 | Template             | What it draws                                  |
 |----------------------|------------------------------------------------|
-| `page`               | The page: introduction, error and form.        |
+| `form`               | The form, on the page or embedded: introduction, error and form (keep its `data-region` attributes). |
 | `confirmation`       | The message after sending.                     |
 | `honeypot`           | The trap field for bots.                       |
 | `email_team`         | Email to the team.                             |

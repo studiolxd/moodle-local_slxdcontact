@@ -10,3 +10,8 @@
 .local-slxdcontact-message {
     white-space: pre-line;
 }
+
+/* Room for a fixed navigation bar when a link takes the person to the form (#local-slxdcontact or the id given). */
+.local-slxdcontact {
+    scroll-margin-top: 5rem;
+}

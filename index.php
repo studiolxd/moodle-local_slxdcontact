@@ -30,11 +30,8 @@
 require((is_file(__DIR__ . '/../../config.php') || empty($_SERVER['DOCUMENT_ROOT'])) ? __DIR__ . '/../../config.php' :
     rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/config.php');
 
-use local_slxdcontact\form\contact_form;
-use local_slxdcontact\local\antispam;
-use local_slxdcontact\local\config;
-use local_slxdcontact\local\courses;
-use local_slxdcontact\local\request;
+use local_slxdcontact\api;
+use local_slxdcontact\local\submission;
 
 $courseid = optional_param('courseid', 0, PARAM_INT);
 $returnurl = optional_param('returnurl', '', PARAM_LOCALURL);
@@ -54,53 +51,25 @@ $PAGE->set_title(get_string('pagetitle', 'local_slxdcontact'));
 $PAGE->set_heading(get_string('pagetitle', 'local_slxdcontact'));
 $PAGE->navbar->add(get_string('pagetitle', 'local_slxdcontact'), $PAGE->url);
 
-$user = (isloggedin() && !isguestuser()) ? $USER : null;
-$courseoptions = config::get('showcourses') ? courses::get_options() : [];
-$form = new contact_form(null, ['user' => $user, 'courses' => $courseoptions]);
-$form->set_data([
-    'returnurl' => $returnurl,
-    'courseid' => isset($courseoptions[$courseid]) ? $courseid : 0,
-]);
+// The form posts here from this page and, without JavaScript, from the pages that embed it (api::render_form()).
+$user = submission::get_user();
+$form = submission::create_form($user, $courseid, $returnurl);
+submission::start($form);
+$result = submission::process($form, $user);
 
-$antispam = antispam::from_config();
-$now = time();
-if (!$form->is_submitted() || empty($SESSION->local_slxdcontact_started)) {
-    $SESSION->local_slxdcontact_started = $now;
+if ($result && $result->status === submission::STATUS_SENT) {
+    echo $OUTPUT->header();
+    echo submission::render_confirmation($result, true);
+    echo $OUTPUT->footer();
+    exit;
 }
 
-$error = null;
-if ($form->is_submitted() && ($data = $form->get_data())) {
-    $keys = antispam::keys((int) ($user->id ?? 0), getremoteaddr(''), session_id());
-    if (antispam::is_honeypot_filled(optional_param(antispam::HONEYPOT, '', PARAM_RAW))) {
-        $error = 'error_spam';
-    } else if (!$user && $antispam->is_too_fast((int) $SESSION->local_slxdcontact_started, $now)) {
-        $error = 'error_toofast';
-    } else if ($antispam->is_rate_limited($keys, $now)) {
-        $error = 'error_ratelimit';
-    } else {
-        $origin = $data->returnurl !== '' ? (new \core\url($data->returnurl))->out(false) : '';
-        $request = request::submit($data, $user, $origin);
-        $antispam->record($keys, $now);
-        unset($SESSION->local_slxdcontact_started);
-        if (!$request->sent && !$request->id) {
-            $error = 'error_notsent';
-        } else {
-            echo $OUTPUT->header();
-            echo $OUTPUT->render_from_template('local_slxdcontact/confirmation', [
-                'message' => get_string('confirmation', 'local_slxdcontact', s($request->email)),
-                'continueurl' => ($origin !== '' ? new \core\url($origin) : new \core\url('/'))->out(false),
-            ]);
-            echo $OUTPUT->footer();
-            exit;
-        }
-    }
-}
-
-$intro = (string) config::get('intro');
 echo $OUTPUT->header();
-echo $OUTPUT->render_from_template('local_slxdcontact/page', [
-    'intro' => $intro !== '' ? format_text($intro, FORMAT_HTML, ['context' => \core\context\system::instance()]) : '',
-    'error' => $error ? get_string($error, 'local_slxdcontact') : '',
-    'form' => $form->render(),
-]);
+echo submission::render(
+    $form,
+    api::DEFAULT_ID,
+    true,
+    ($result && $result->status === submission::STATUS_REJECTED) ? $result->message : '',
+    true
+);
 echo $OUTPUT->footer();

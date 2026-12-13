@@ -17,11 +17,12 @@
 {{!
     @template local_slxdcontact/confirmation
 
-    Shown once the request has been sent.
+    Shown once the request has been sent: on the contact page, or in place of the form when it is sent without
+    leaving the page.
 
     Context variables required for this template:
     * message - Confirmation text (HTML, already escaped).
-    * continueurl - Page to go back to.
+    * continueurl - Page to go back to; empty for no button.
 
     Example context (json):
     {
@@ -29,7 +30,7 @@
         "continueurl": "https://example.com/"
     }
 }}
-<div class="local-slxdcontact local-slxdcontact-confirmation">
-    <div class="alert alert-success" role="status">{{{message}}}</div>
-    <a class="btn btn-primary" href="{{continueurl}}">{{#str}} continue {{/str}}</a>
+<div class="local-slxdcontact-confirmation">
+    <div class="alert alert-success" role="status" tabindex="-1" data-region="local_slxdcontact-confirmation">{{{message}}}</div>
+    {{#continueurl}}<a class="btn btn-primary" href="{{continueurl}}">{{#str}} continue {{/str}}</a>{{/continueurl}}
 </div>
