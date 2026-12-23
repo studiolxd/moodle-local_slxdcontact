@@ -31,10 +31,9 @@
 
 define('AJAX_SCRIPT', true);
 
-// The plugin may be symlinked into Moodle: see index.php. Login is optional: anyone can ask for information.
+// Login is optional: anyone can ask for information.
 // phpcs:ignore moodle.Files.RequireLogin.Missing
-require((is_file(__DIR__ . '/../../config.php') || empty($_SERVER['DOCUMENT_ROOT'])) ? __DIR__ . '/../../config.php' :
-    rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/config.php');
+require(__DIR__ . '/../../config.php');
 
 use local_slxdcontact\local\submission;
 

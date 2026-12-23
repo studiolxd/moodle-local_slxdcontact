@@ -24,11 +24,9 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// The plugin may be symlinked into Moodle: __DIR__ then resolves outside the web root, so config.php is loaded from the
-// document root when it is not next to the plugin. Login is optional: anyone can ask for information.
+// Login is optional: anyone can ask for information.
 // phpcs:ignore moodle.Files.RequireLogin.Missing
-require((is_file(__DIR__ . '/../../config.php') || empty($_SERVER['DOCUMENT_ROOT'])) ? __DIR__ . '/../../config.php' :
-    rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/config.php');
+require(__DIR__ . '/../../config.php');
 
 use local_slxdcontact\api;
 use local_slxdcontact\local\submission;
